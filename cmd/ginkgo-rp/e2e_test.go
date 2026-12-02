@@ -1050,6 +1050,17 @@ func TestWrapperMarksSkipsThatNeedNoInvestigationAsNotIssue(t *testing.T) {
 					tc.attrWant,
 				)
 			}
+			for _, key := range []string{"agent", "os", "go"} {
+				var found *launchAttr
+				for i := range rp.launchAttrs {
+					if rp.launchAttrs[i].Key == key {
+						found = &rp.launchAttrs[i]
+					}
+				}
+				if found == nil || !found.System || found.Value == "" {
+					t.Errorf("launch attribute %s = %+v, want a system attribute", key, found)
+				}
+			}
 		})
 	}
 }

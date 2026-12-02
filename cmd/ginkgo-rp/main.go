@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"runtime"
 	"runtime/debug"
 	"slices"
 	"strconv"
@@ -843,6 +844,7 @@ func createRPLaunchAndSaveState(
 		Value:  strconv.FormatBool(config.SkippedIssue),
 		System: ptr(true),
 	})
+	launchRQ.Attributes = append(launchRQ.Attributes, systemAttributes(buildVersion())...)
 
 	fmt.Printf("  Launch Configuration:\n")
 	fmt.Printf("    - Name:    %s\n", config.LaunchName)
@@ -1285,24 +1287,47 @@ func finishSuitesFromResults(
 	return nil
 }
 
-func showVersion() {
-	modulePath := "github.com/reportportal/agent-go-ginkgo"
-	moduleVersion := Version
+// agentName is the name of this agent in the "agent" system attribute, as other ReportPortal
+// agents use their artifact name (agent-java-testng, pytest-reportportal).
+const agentName = "agent-go-ginkgo"
 
+const agentModulePath = "github.com/reportportal/agent-go-ginkgo"
+
+// buildVersion returns the version set with -ldflags, or the module version recorded by
+// `go install …@vX.Y.Z`, or Version ("dev") when neither is known.
+func buildVersion() string {
+	if Version != "dev" {
+		return Version
+	}
 	if info, ok := debug.ReadBuildInfo(); ok {
-		if info.Main.Path == modulePath && info.Main.Version != "(devel)" &&
+		if info.Main.Path == agentModulePath && info.Main.Version != "(devel)" &&
 			info.Main.Version != "" {
-			moduleVersion = info.Main.Version
+			return info.Main.Version
 		}
-		if moduleVersion == Version {
-			for _, dep := range info.Deps {
-				if dep.Path == modulePath {
-					moduleVersion = dep.Version
-					break
-				}
+		for _, dep := range info.Deps {
+			if dep.Path == agentModulePath {
+				return dep.Version
 			}
 		}
 	}
+	return Version
+}
+
+// systemAttributes returns the system launch attributes that describe the agent and its
+// environment, in the format goRP's gorp.SystemAttributes and the Java agents use:
+// agent=<name>|<version>, os=<GOOS>|<GOARCH> and go=<Go version>.
+func systemAttributes(version string) []openapi.ItemAttributesRQ {
+	return []openapi.ItemAttributesRQ{
+		{Key: ptr("agent"), Value: agentName + "|" + version, System: ptr(true)},
+		{Key: ptr("os"), Value: runtime.GOOS + "|" + runtime.GOARCH, System: ptr(true)},
+		{Key: ptr("go"), Value: runtime.Version(), System: ptr(true)},
+	}
+}
+
+func showVersion() {
+	modulePath := agentModulePath
+	moduleVersion := buildVersion()
+
 	if moduleVersion == Version {
 		if v := getGitVersion(); v != "" {
 			moduleVersion = v
