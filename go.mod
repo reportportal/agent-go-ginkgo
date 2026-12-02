@@ -1,7 +1,4 @@
-// Separate module on purpose: keeps github.com/onsi/ginkgo/v2 (and its transitive
-// dependencies) out of the main goRP module, so users of pkg/gorp don't pull in
-// a test framework they don't use.
-module github.com/reportportal/goRP/pkg/ginkgo
+module github.com/reportportal/agent-go-ginkgo
 
 go 1.25.0
 

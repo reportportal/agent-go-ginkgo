@@ -13,23 +13,17 @@ Reports test results to ReportPortal in real time as each spec runs, including p
 ## Installation
 
 ```bash
-go get github.com/reportportal/goRP/pkg/ginkgo
+go get github.com/reportportal/agent-go-ginkgo
 ```
 
 Install the `ginkgo-rp` wrapper binary:
 
 ```bash
-go install github.com/reportportal/goRP/pkg/ginkgo/cmd/ginkgo-rp@latest
+go install github.com/reportportal/agent-go-ginkgo/cmd/ginkgo-rp@latest
 ```
 
-> `pkg/ginkgo` is a separate Go module inside goRP, so it does not add Ginkgo to the main goRP dependencies.
-> It depends on a released goRP (`v5.2.2` or newer), not on the surrounding checkout. Once a
-> `pkg/ginkgo/vX.Y.Z` tag is published, the commands above install that release. Until then
-> `go install ...@latest` has no version to resolve; build from a checkout instead:
->
-> ```bash
-> cd pkg/ginkgo && go install ./cmd/ginkgo-rp
-> ```
+> The agent is built on the [goRP](https://github.com/reportportal/goRP) client library and depends on a
+> released goRP (`v5.2.2` or newer).
 
 Also make sure the Ginkgo CLI is installed:
 
@@ -124,7 +118,7 @@ import (
 
     . "github.com/onsi/ginkgo/v2"
     . "github.com/onsi/gomega"
-    _ "github.com/reportportal/goRP/pkg/ginkgo/rpagent"
+    _ "github.com/reportportal/agent-go-ginkgo/rpagent"
 )
 
 func TestMySuite(t *testing.T) {
@@ -140,7 +134,7 @@ func TestMySuite(t *testing.T) {
 Tag tests with a priority level for better organisation in ReportPortal:
 
 ```go
-import rpagent "github.com/reportportal/goRP/pkg/ginkgo/rpagent"
+import rpagent "github.com/reportportal/agent-go-ginkgo/rpagent"
 
 var _ = Describe("Checkout", func() {
     It("should complete payment",
@@ -335,7 +329,7 @@ They are behind the `sanity` build tag, so the intentional failures never run un
 2. Run:
 
 ```bash
-cd pkg/ginkgo/examples
+cd examples
 ginkgo-rp --tags sanity -r -p --keep-going
 ```
 

@@ -83,7 +83,7 @@ func TestHelpVersionAndRefusedCommands(t *testing.T) {
 			"",
 		},
 		{"help unknown topic", []string{"help", "nonsense"}, 0, "Unknown help topic: nonsense", ""},
-		{"version", []string{"version"}, 0, "Module: github.com/reportportal/goRP/pkg/ginkgo", ""},
+		{"version", []string{"version"}, 0, "Module: github.com/reportportal/agent-go-ginkgo", ""},
 		{"--version", []string{"--version"}, 0, "ginkgo-rp version", ""},
 		{
 			"a command ginkgo-rp does not wrap",

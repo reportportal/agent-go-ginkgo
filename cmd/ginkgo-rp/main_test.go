@@ -17,10 +17,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/reportportal/goRP/pkg/ginkgo/rpagent"
-
 	"github.com/reportportal/goRP/v5/pkg/gorp"
 	"github.com/reportportal/goRP/v5/pkg/openapi"
+
+	"github.com/reportportal/agent-go-ginkgo/rpagent"
 )
 
 func TestBuildGinkgoArgs(t *testing.T) {
@@ -107,20 +107,12 @@ func TestAgentSkipPackages(t *testing.T) {
 	}
 	// The agent's own module root.
 	mod := t.TempDir()
-	body := "module github.com/reportportal/goRP/pkg/ginkgo\n\ngo 1.25\n"
+	body := "module github.com/reportportal/agent-go-ginkgo\n\ngo 1.25\n"
 	if err := os.WriteFile(filepath.Join(mod, "go.mod"), []byte(body), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if got := agentSkipPackages(mod); !reflect.DeepEqual(got, []string{"./rpagent"}) {
 		t.Fatalf("module root: got %v", got)
-	}
-	// The goRP repo root, where the agent lives under pkg/ginkgo.
-	root := t.TempDir()
-	if err := os.MkdirAll(filepath.Join(root, "pkg", "ginkgo", "rpagent"), 0o700); err != nil {
-		t.Fatal(err)
-	}
-	if got := agentSkipPackages(root); !reflect.DeepEqual(got, []string{"./pkg/ginkgo/rpagent"}) {
-		t.Fatalf("repo root: got %v", got)
 	}
 }
 

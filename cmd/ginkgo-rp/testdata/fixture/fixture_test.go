@@ -12,7 +12,7 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
-	"github.com/reportportal/goRP/pkg/ginkgo/rpagent"
+	"github.com/reportportal/agent-go-ginkgo/rpagent"
 )
 
 func TestFixture(t *testing.T) {

@@ -20,10 +20,10 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/reportportal/goRP/pkg/ginkgo/rpagent"
-
 	"github.com/reportportal/goRP/v5/pkg/gorp"
 	"github.com/reportportal/goRP/v5/pkg/openapi"
+
+	"github.com/reportportal/agent-go-ginkgo/rpagent"
 )
 
 // Version information — set at build time with -ldflags.
@@ -731,14 +731,8 @@ func mergeSkipPackage(flags []string, extra string) []string {
 // package, never the bare word "rpagent".
 func agentSkipPackages(cwd string) []string {
 	if mod, ok := modulePath(filepath.Join(cwd, "go.mod")); ok &&
-		mod == "github.com/reportportal/goRP/pkg/ginkgo" {
+		mod == "github.com/reportportal/agent-go-ginkgo" {
 		return []string{"./rpagent"} // running from the agent's own module root
-	}
-	if fi, err := os.Stat(
-		filepath.Join(cwd, "pkg", "ginkgo", "rpagent"),
-	); err == nil &&
-		fi.IsDir() {
-		return []string{"./pkg/ginkgo/rpagent"} // running from the goRP repo root
 	}
 	return nil
 }
@@ -1292,7 +1286,7 @@ func finishSuitesFromResults(
 }
 
 func showVersion() {
-	modulePath := "github.com/reportportal/goRP/pkg/ginkgo"
+	modulePath := "github.com/reportportal/agent-go-ginkgo"
 	moduleVersion := Version
 
 	if info, ok := debug.ReadBuildInfo(); ok {
@@ -1453,7 +1447,7 @@ func showPriorityHelp() {
 	fmt.Println("  P4 - Lowest    : cosmetic / nice-to-have")
 	fmt.Println()
 	fmt.Println("USAGE:")
-	fmt.Println(`  import rpagent "github.com/reportportal/goRP/pkg/ginkgo/rpagent"`)
+	fmt.Println(`  import rpagent "github.com/reportportal/agent-go-ginkgo/rpagent"`)
 	fmt.Println()
 	fmt.Println(`  It("should login", Label(rpagent.Priority(0)), func() { ... })`)
 	fmt.Println()
@@ -1470,7 +1464,7 @@ func showReferenceHelp() {
 	fmt.Println("Test Reference IDs — Linking to External Test Management")
 	fmt.Println()
 	fmt.Println("USAGE:")
-	fmt.Println(`  import rpagent "github.com/reportportal/goRP/pkg/ginkgo/rpagent"`)
+	fmt.Println(`  import rpagent "github.com/reportportal/agent-go-ginkgo/rpagent"`)
 	fmt.Println()
 	fmt.Println(`  It("should process payment",`)
 	fmt.Println(`      Label(rpagent.TestReference("PAY-TC-001")), func() { ... })`)
@@ -1488,7 +1482,7 @@ func showAttachmentHelp() {
 	fmt.Println("File Attachments")
 	fmt.Println()
 	fmt.Println("USAGE:")
-	fmt.Println(`  import rpagent "github.com/reportportal/goRP/pkg/ginkgo/rpagent"`)
+	fmt.Println(`  import rpagent "github.com/reportportal/agent-go-ginkgo/rpagent"`)
 	fmt.Println()
 	fmt.Println(`  It("should return valid response", func() {`)
 	fmt.Println(`      rpagent.AddAttachment("screenshot.png", "Login page")`)

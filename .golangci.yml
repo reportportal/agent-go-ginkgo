@@ -1,0 +1,43 @@
+version: "2"
+linters:
+  # in addition to the default set
+  enable:
+    - lll
+    - misspell
+  exclusions:
+    rules:
+      - linters:
+          - errcheck
+          - lll # test2json fixtures are long JSON lines
+        path: _test\.go
+  settings:
+    dupl:
+      threshold: 150
+    goconst:
+      min-len: 2
+      min-occurrences: 2
+    lll:
+      line-length: 140
+    misspell:
+      locale: US
+formatters:
+  enable:
+    - gci
+    - gofmt
+    - gofumpt
+    - goimports
+    - golines
+  exclusions:
+    generated: lax
+  settings:
+    gci:
+      sections:
+        - standard # Standard section: captures all standard packages.
+        - default # Default section: contains all imports that could not be matched to another section type.
+        - prefix(github.com/reportportal/agent-go-ginkgo)
+    goimports:
+      local-prefixes:
+        - github.com/reportportal/agent-go-ginkgo
+    gofumpt:
+      module-path: github.com/reportportal/agent-go-ginkgo
+      extra-rules: true

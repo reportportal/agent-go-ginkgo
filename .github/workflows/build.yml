@@ -1,0 +1,73 @@
+name: Build
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          # govulncheck reports standard library vulnerabilities fixed in later patch releases
+          check-latest: true
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v8
+        with:
+          version: v2.15.0
+      - name: go.mod and go.sum are tidy
+        run: go mod tidy -diff
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        # The tests start worker processes and use TMPDIR, so Windows is not covered yet.
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build
+        run: go build ./...
+      - name: Vet
+        run: |
+          go vet ./...
+          go vet -tags sanity ./examples/...
+      - name: Test
+        run: go test -race -cover ./...
+
+  # The agent requires a released goRP. This job builds it against goRP's default branch
+  # through a temporary go.work, to catch API drift before the next goRP release.
+  gorp-head:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: agent
+      - uses: actions/checkout@v4
+        with:
+          repository: reportportal/goRP
+          path: goRP
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: goRP/go.mod
+      - name: Build and test against goRP head
+        run: |
+          go work init ./agent ./goRP
+          cd agent
+          go build ./...
+          go vet ./...
+          go test -race ./...

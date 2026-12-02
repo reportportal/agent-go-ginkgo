@@ -7,7 +7,8 @@ import (
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
-	_ "github.com/reportportal/goRP/pkg/ginkgo/rpagent"
+
+	_ "github.com/reportportal/agent-go-ginkgo/rpagent"
 )
 
 func TestRPFeatures(t *testing.T) {

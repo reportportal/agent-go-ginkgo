@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/reportportal/goRP/pkg/ginkgo/rpagent"
+	"github.com/reportportal/agent-go-ginkgo/rpagent"
 )
 
 // DiscoveredSuite represents a Ginkgo test suite found in the filesystem.
