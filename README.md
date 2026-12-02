@@ -6,7 +6,7 @@ Reports test results to ReportPortal in real time as each spec runs, including p
 
 ## Requirements
 
-- Go 1.25+ (the version in `go.mod`)
+- Go 1.27+ (the version in `go.mod`)
 - Ginkgo v2 (`github.com/onsi/ginkgo/v2`)
 - A running ReportPortal instance (v5+)
 
@@ -23,7 +23,7 @@ go install github.com/reportportal/agent-go-ginkgo/cmd/ginkgo-rp@latest
 ```
 
 > The agent is built on the [goRP](https://github.com/reportportal/goRP) client library and depends on a
-> released goRP (`v5.2.2` or newer).
+> released goRP (`v5.3.0` or newer).
 
 Also make sure the Ginkgo CLI is installed:
 
@@ -368,6 +368,8 @@ ReportPortal files every SKIPPED item that has no issue under **To Investigate**
 So only the spec that skipped itself, and the spec that failed, stay To Investigate. Set `rp.skipped.issue=false` (or `RP_SKIPPED_ISSUE=false`) when your `Skip(...)` calls are routine, for example a spec that skips itself on the wrong operating system. The launch records the setting in a system attribute, `skippedIssue`.
 
 Every launch also gets the system attributes that other ReportPortal agents send: `agent=agent-go-ginkgo|<version>`, `os=<GOOS>|<GOARCH>` and `go=<Go version>`. They are hidden in the UI and show which agent and environment reported the launch.
+
+**Usage analytics.** Like other ReportPortal agents, the wrapper sends one anonymous event to Google Analytics when it starts a launch, through goRP: the names and versions of goRP and of this agent, the Go version, and a random ID kept in `~/.rp/rp.properties`. Nothing about your server, project or tests is sent. The event is sent in the background and waited for 3 s at most, and it never fails the run. Set `AGENT_NO_ANALYTICS` to any value to turn it off.
 
 ### Container and Suite Status
 

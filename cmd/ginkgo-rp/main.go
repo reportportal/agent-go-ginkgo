@@ -138,6 +138,8 @@ func run() int {
 		} else {
 			reporting = true
 			launchID = id
+			// The usage event goes out in the background and is waited for (3 s at most) on exit.
+			defer startLaunchStartEvent()()
 
 			// Only set RP_SESSION_ID after the launch (and state file) exist.
 			// This prevents workers from trying to load a missing state file when
@@ -1322,6 +1324,23 @@ func systemAttributes(version string) []openapi.ItemAttributesRQ {
 		{Key: ptr("os"), Value: runtime.GOOS + "|" + runtime.GOARCH, System: ptr(true)},
 		{Key: ptr("go"), Value: runtime.Version(), System: ptr(true)},
 	}
+}
+
+// sendLaunchStartEvent is replaced in tests.
+var sendLaunchStartEvent = gorp.SendLaunchStartEvent
+
+// startLaunchStartEvent sends the anonymous usage event of the launch start to Google Analytics, as
+// other ReportPortal agents do through their client, and returns a function that waits for it.
+// goRP bounds the request with its own timeout and sends nothing when AGENT_NO_ANALYTICS is set.
+// A failure is never an error of the run.
+func startLaunchStartEvent() (wait func()) {
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		_ = sendLaunchStartEvent(context.Background(), agentName, buildVersion())
+	}()
+
+	return func() { <-done }
 }
 
 func showVersion() {
