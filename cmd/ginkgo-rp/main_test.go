@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"strings"
 	"sync"
 	"syscall"
@@ -593,5 +594,25 @@ func TestFinishContainersKeepsGoingWhenItemsAreRejected(t *testing.T) {
 			requests,
 			len(containers),
 		)
+	}
+}
+
+func TestSystemAttributes(t *testing.T) {
+	attrs := systemAttributes("v1.2.3")
+	want := map[string]string{
+		"agent": "agent-go-ginkgo|v1.2.3",
+		"os":    runtime.GOOS + "|" + runtime.GOARCH,
+		"go":    runtime.Version(),
+	}
+	if len(attrs) != len(want) {
+		t.Fatalf("got %d attributes, want %d", len(attrs), len(want))
+	}
+	for _, a := range attrs {
+		if a.Key == nil || a.System == nil || !*a.System {
+			t.Fatalf("attribute %+v must be a system attribute with a key", a)
+		}
+		if w, ok := want[*a.Key]; !ok || a.Value != w {
+			t.Errorf("attribute %s = %q, want %q", *a.Key, a.Value, w)
+		}
 	}
 }

@@ -367,6 +367,8 @@ ReportPortal files every SKIPPED item that has no issue under **To Investigate**
 
 So only the spec that skipped itself, and the spec that failed, stay To Investigate. Set `rp.skipped.issue=false` (or `RP_SKIPPED_ISSUE=false`) when your `Skip(...)` calls are routine, for example a spec that skips itself on the wrong operating system. The launch records the setting in a system attribute, `skippedIssue`.
 
+Every launch also gets the system attributes that other ReportPortal agents send: `agent=agent-go-ginkgo|<version>`, `os=<GOOS>|<GOARCH>` and `go=<Go version>`. They are hidden in the UI and show which agent and environment reported the launch.
+
 ### Container and Suite Status
 
 `Describe`/`Context` items are shared by every spec (and every parallel worker) beneath them, so the `ginkgo-rp` wrapper finishes them after all workers are done, deepest first. A container is `FAILED` if any spec beneath it failed, panicked, was interrupted or timed out; `SKIPPED` if every spec beneath it was skipped or pending; otherwise `PASSED`. It ends when the last spec beneath it ended, and a suite likewise ends when its last spec ended. Without this, ReportPortal closes them itself when the launch finishes, giving every container the launch's finish time.
