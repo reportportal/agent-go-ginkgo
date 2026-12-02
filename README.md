@@ -465,6 +465,10 @@ This ensures `Describe`/`Context` container items are created exactly once in Re
 
 Tune the lock with `RP_LOCK_RETRY_COUNT` and `RP_LOCK_RETRY_SLEEP_MS` if you run very high worker counts.
 
+## Credits
+
+The agent and the `ginkgo-rp` wrapper were written by [Shriya Pandey](https://github.com/That-geeky-shree) in [reportportal/goRP#15](https://github.com/reportportal/goRP/pull/15) and refined with the goRP maintainers over six review rounds, before the agent moved to this repository with its full history. Thank you, Shriya!
+
 ## License
 
-Apache 2.0 — see [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE).
