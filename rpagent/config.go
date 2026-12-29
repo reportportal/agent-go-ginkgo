@@ -184,8 +184,11 @@ func envOverride(dst *string, name string) {
 	}
 }
 
-// parseAttributes parses "key:value;tag;key2:value2". Empty parts are dropped; a part
-// without a colon is a bare tag.
+// Config is loaded repeatedly, so warn only once per key with a missing value.
+var warnedEmptyAttributes sync.Map
+
+// parseAttributes parses "key:value;tag;key2:value2". ReportPortal rejects the
+// entire launch if any attribute has an empty value.
 func parseAttributes(s string) []LaunchAttribute {
 	var out []LaunchAttribute
 	for _, part := range strings.Split(s, ";") {
@@ -193,17 +196,22 @@ func parseAttributes(s string) []LaunchAttribute {
 		if part == "" {
 			continue
 		}
-		if k, v, ok := strings.Cut(part, ":"); ok && strings.TrimSpace(k) != "" {
-			out = append(
-				out,
-				LaunchAttribute{Key: strings.TrimSpace(k), Value: strings.TrimSpace(v)},
-			)
-		} else {
-			out = append(
-				out,
-				LaunchAttribute{Value: strings.TrimSpace(strings.TrimPrefix(part, ":"))},
-			)
+		key, value, ok := strings.Cut(part, ":")
+		if !ok {
+			key, value = "", part
 		}
+		key, value = strings.TrimSpace(key), strings.TrimSpace(value)
+		if value == "" {
+			if _, seen := warnedEmptyAttributes.LoadOrStore(key, true); !seen {
+				fmt.Fprintf(
+					os.Stderr,
+					"WARNING: ignoring launch attribute %q with empty value\n",
+					key,
+				)
+			}
+			continue
+		}
+		out = append(out, LaunchAttribute{Key: key, Value: value})
 	}
 	return out
 }
