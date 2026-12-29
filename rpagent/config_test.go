@@ -41,6 +41,26 @@ func TestConfigEnvOnly(t *testing.T) {
 	}
 }
 
+func TestParseAttributesSkipsEmptyValues(t *testing.T) {
+	t.Cleanup(func() {
+		warnedEmptyAttributes.Delete("build")
+		warnedEmptyAttributes.Delete("")
+	})
+	var got []LaunchAttribute
+	out := captureStderr(t, func() {
+		got = parseAttributes(" build: ; smoke ; : ; env:ci ; :tag ; url:a:b ; build:42; build:")
+	})
+	want := []LaunchAttribute{
+		{"", "smoke"}, {"env", "ci"}, {"", "tag"}, {"url", "a:b"}, {"build", "42"},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("attributes = %#v, want %#v", got, want)
+	}
+	if strings.Count(out, "build") != 1 || strings.Contains(out, "a:b") {
+		t.Fatalf("expected a warning naming the key, not attribute values: %q", out)
+	}
+}
+
 func TestConfigEnvOverridesFile(t *testing.T) {
 	clearRPEnv(t)
 	f := filepath.Join(t.TempDir(), "reportportal.properties")
